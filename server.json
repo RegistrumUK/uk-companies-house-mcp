@@ -49,7 +49,7 @@
       "environmentVariables": [
         {
           "name": "REGISTRUM_API_KEY",
-          "description": "Optional. Without it the server uses the keyless hosted endpoint https://registrum.co.uk/api/mcp, which has daily caps. A free key gives 60 days of full access (every endpoint, no monthly cap, no card), then stays free for light use. Get a free key at https://registrum.co.uk/?utm_source=mcp&utm_campaign=registry",
+          "description": "Optional. Without it the server uses the keyless hosted endpoint https://registrum.co.uk/api/mcp, which has daily caps. A free key gives 14 days or 500 calls of full access (every endpoint, no card), then stays free for light use. Get a free key at https://registrum.co.uk/?utm_source=mcp&utm_campaign=registry",
           "isRequired": false,
           "format": "string",
           "isSecret": true

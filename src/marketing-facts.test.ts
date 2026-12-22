@@ -149,7 +149,7 @@ describe("marketing copy leads with the keyless hosted endpoint", () => {
  * full-access trial and then drops to Free, which is SMALLER than keyless. So
  * copy must never promise a permanent increase or type a quota number.
  */
-import { TRIAL_DAYS } from "./trial.js";
+import { TRIAL_CALLS, TRIAL_DAYS } from "./trial.js";
 
 describe("README trial and quota copy cannot drift from GET /v1/plans signup_trial", () => {
   const SOT = "The source of truth is GET https://api.registrum.co.uk/v1/plans -> signup_trial; link to it instead of copying numbers.";
@@ -167,7 +167,8 @@ describe("README trial and quota copy cannot drift from GET /v1/plans signup_tri
   });
 
   it("README states the trial length", () => {
-    expect(readme(), `README must say "${TRIAL_DAYS} days" for the free key. ${SOT}`).toContain(`${TRIAL_DAYS} days`);
+    expect(readme(), `README must say "${TRIAL_DAYS} days" for the free key. ${SOT}`).toContain(`${TRIAL_DAYS} days or ${TRIAL_CALLS} calls`);
+    expect(readme()).not.toMatch(/no\s+monthly cap/);
   });
 
   it("README types no call quota", () => {
@@ -177,7 +178,7 @@ describe("README trial and quota copy cannot drift from GET /v1/plans signup_tri
 
   it("README does not claim a key permanently raises limits", () => {
     const hits = readme().match(/[^\n]*raises (the|this|your)[^\n]*/gi) ?? [];
-    expect(hits, `README claims a key raises limits: ${hits.join(" | ")}. After the trial a Free key is smaller than keyless; say "60 days of full access" instead. ${SOT}`).toEqual([]);
+    expect(hits, `README claims a key raises limits: ${hits.join(" | ")}. After the trial a Free key is smaller than keyless; state the trial length instead. ${SOT}`).toEqual([]);
   });
 
   it("README uses the try / build / run ladder", () => {

@@ -4,7 +4,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { createServer } from "./server.js";
 import { relay } from "./relay.js";
 import { resolveApiKey } from "./key.js";
-import { TRIAL_DAYS } from "./trial.js";
+import { TRIAL_CALLS, TRIAL_DAYS } from "./trial.js";
 import { USER_AGENT } from "./version.js";
 
 const HOSTED_ENDPOINT = "https://registrum.co.uk/api/mcp";
@@ -19,7 +19,7 @@ if (!apiKey) {
     : "REGISTRUM_API_KEY is not set";
   process.stderr.write(
     `${why}: relaying to the keyless hosted endpoint https://registrum.co.uk/api/mcp (daily caps apply).\n` +
-    `Free key (${TRIAL_DAYS} days of full access, no card): https://registrum.co.uk/?utm_source=mcp&utm_campaign=server\n`
+    `Free key (${TRIAL_DAYS} days or ${TRIAL_CALLS} calls of full access, no card): https://registrum.co.uk/?utm_source=mcp&utm_campaign=server\n`
   );
   await relay(
     new StdioServerTransport(),

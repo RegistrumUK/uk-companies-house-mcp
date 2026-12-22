@@ -1,7 +1,7 @@
 import { McpServer, ResourceTemplate } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { VERSION, USER_AGENT } from "./version.js";
-import { TRIAL_DAYS } from "./trial.js";
+import { TRIAL_CALLS, TRIAL_DAYS } from "./trial.js";
 
 export const API_BASE = "https://api.registrum.co.uk/v1";
 
@@ -13,7 +13,7 @@ export async function callApi(
   if (!apiKey) {
     throw new Error(
       "REGISTRUM_API_KEY is not set. To try it with no key, point your MCP client at https://registrum.co.uk/api/mcp. " +
-        `For a free key (${TRIAL_DAYS} days of full access, no card) sign up at https://registrum.co.uk/?utm_source=mcp&utm_campaign=server and set it in your MCP client config.`
+        `For a free key (${TRIAL_DAYS} days or ${TRIAL_CALLS} calls of full access, no card) sign up at https://registrum.co.uk/?utm_source=mcp&utm_campaign=server and set it in your MCP client config.`
     );
   }
   const res = await fetch(`${baseUrl}${path}`, {
@@ -28,7 +28,7 @@ export async function callApi(
 
 const SCANNED_NEEDS_KEY =
   "Reading scanned accounts needs your own API key. A new key is free and includes it for " +
-  `${TRIAL_DAYS} days, no card: https://registrum.co.uk/?utm_source=mcp&utm_campaign=scanned ` +
+  `${TRIAL_DAYS} days or ${TRIAL_CALLS} calls, no card: https://registrum.co.uk/?utm_source=mcp&utm_campaign=scanned ` +
   "After that it is part of the Pro plan: https://registrum.co.uk/#pricing";
 
 function text(content: unknown) {

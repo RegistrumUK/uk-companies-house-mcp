@@ -57,8 +57,8 @@ silently degrades.
 
 1. **Try it - no key.** Point your MCP client at `https://registrum.co.uk/api/mcp`
    and ask about any UK company. No signup.
-2. **Build with it - free key.** 60 days of full access: every endpoint, no
-   monthly cap, no card. After that the key stays free for light use.
+2. **Build with it - free key.** 14 days or 500 calls of full access: every
+   endpoint, no card. After that the key stays free for light use.
 3. **Run on it - paid plan.** When you need volume, premium endpoints or an SLA.
    Live prices and limits: [`GET /v1/plans`](https://api.registrum.co.uk/v1/plans).
 
@@ -86,7 +86,7 @@ the raw response. This one does the enrichment.
 
 ## Running it with your own key
 
-Use a key to build on it (60 days of full access), or when you would rather run
+Use a key to build on it (14 days or 500 calls of full access), or when you would rather run
 the server locally than call ours.
 
 **Claude Desktop** — `~/.claude/claude_desktop_config.json`
@@ -104,7 +104,7 @@ the server locally than call ours.
 }
 ```
 
-[Get a free key](https://registrum.co.uk/?utm_source=mcp&utm_campaign=readme) — 60 days of full access, no card.
+[Get a free key](https://registrum.co.uk/?utm_source=mcp&utm_campaign=readme) — 14 days or 500 calls of full access, no card.
 
 Leave `env` out and the local server still works: it relays to the keyless
 hosted endpoint, with the same daily caps.
@@ -188,7 +188,7 @@ as non-compliant.
 
 ## Plans
 
-The anonymous endpoint needs no account at all. A free key gives 60 days of full
+The anonymous endpoint needs no account at all. A free key gives 14 days or 500 calls of full
 access, then stays free for light use; paid tiers add volume, premium endpoints
 such as PSC chain traversal and the ECCTA compliance endpoint, and an SLA.
 

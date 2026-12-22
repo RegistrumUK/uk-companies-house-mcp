@@ -64,6 +64,9 @@ jobs:
 
       - name: Check Glama's listing hasn't gone stale against the live server
         id: glama
+        # A PR cannot change what Glama last scanned, and every release outruns it.
+        # The weekly and manual runs still catch a stale listing.
+        if: github.event_name != 'pull_request'
         run: |
           set -o pipefail
           node scripts/glama/check.mjs 2>&1 | tee -a coverage.txt

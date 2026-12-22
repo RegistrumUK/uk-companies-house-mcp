@@ -21,3 +21,15 @@ describe("ci.yml", () => {
     expect(CI).toContain("secrets.TELEGRAM_CRITICAL_CHAT_ID");
   });
 });
+
+// Glama's scan lags every release and no diff can change it, so on a PR the
+// check is a red run (and an alert email) that says nothing about the PR.
+describe("endpoint-drift.yml", () => {
+  const DRIFT = readFileSync(join(__dirname, "..", ".github", "workflows", "endpoint-drift.yml"), "utf8");
+  const glamaStep = DRIFT.split("- name: ").find((s) => s.includes("id: glama")) ?? "";
+
+  it("skips the Glama staleness check on pull requests only", () => {
+    expect(glamaStep).toContain("scripts/glama/check.mjs");
+    expect(glamaStep).toMatch(/if: github\.event_name != 'pull_request'\s*$/m);
+  });
+});

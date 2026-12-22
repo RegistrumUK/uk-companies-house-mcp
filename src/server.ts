@@ -26,6 +26,11 @@ export async function callApi(
   return res.json();
 }
 
+const SCANNED_NEEDS_KEY =
+  "Reading scanned accounts needs your own API key. A new key is free and includes it for " +
+  `${TRIAL_DAYS} days, no card: https://registrum.co.uk/?utm_source=mcp&utm_campaign=scanned ` +
+  "After that it is part of the Pro plan: https://registrum.co.uk/#pricing";
+
 function text(content: unknown) {
   return {
     content: [{ type: "text" as const, text: JSON.stringify(content, null, 2) }],
@@ -337,10 +342,24 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions):
         "The response can be available: false with an unavailable_reason: image_pdf (accounts filed as a " +
         "scanned PDF, common for large companies such as Tesco), no_ixbrl_filings (no digital filing), or " +
         "dissolved. That means no figures could be extracted; it does not mean the company has no accounts. " +
+        "For image_pdf, call again with scanned: true to have the figures read from the scan with AI " +
+        "(Pro, Enterprise or trial key, 3 credits). Those responses have data_quality.source " +
+        "scanned_pdf_ai: tell the user the figures were read by AI, and check arithmetic_check. " +
+        "data_quality.statement_basis says whether figures are for the group or the single company. " +
         "Cached for 7 days.",
-      inputSchema: z.object({ company_number: companyNumber }),
+      inputSchema: z.object({
+        company_number: companyNumber,
+        scanned: z
+          .boolean()
+          .optional()
+          .describe("Read the figures with AI when the accounts are a scanned PDF. Use after image_pdf."),
+      }),
     },
-    async ({ company_number }) => run("get_financials", `/company/${company_number}/financials`)
+    async ({ company_number, scanned }) => {
+      // A read costs real money, so it never runs on the hosted endpoint's shared key.
+      if (scanned && quota) return err(SCANNED_NEEDS_KEY);
+      return run("get_financials", `/company/${company_number}/financials${scanned ? "?scanned=true" : ""}`);
+    }
   );
 
   server.registerTool(

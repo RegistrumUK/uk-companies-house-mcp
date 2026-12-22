@@ -118,7 +118,7 @@ hosted endpoint, with the same daily caps.
 | `search_company` | Find a company by name → company number |
 | `get_bundle` | **Profile, compliance, financials, PSCs and directors in one call** - start here |
 | `get_company` | Profile: status, age, SIC descriptions, overdue flags |
-| `get_financials` | Turnover, net assets, profit/loss, employees — parsed from iXBRL, in GBP |
+| `get_financials` | Turnover, net assets, profit/loss, employees — parsed from iXBRL, in GBP. `scanned: true` reads accounts filed as a scanned PDF (needs your own key) |
 | `get_directors` | Current board with appointment history across all their companies |
 | `get_psc` | Persons with Significant Control, control types in plain English |
 | `get_psc_chain` | Ownership traversed to ultimate beneficial owners, with termination reasons |

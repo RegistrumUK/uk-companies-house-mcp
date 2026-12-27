@@ -59,7 +59,7 @@ silently degrades.
    and ask about any UK company. No signup.
 2. **Build with it - free key.** 14 days or 500 calls of full access: every
    endpoint, no card. After that the key stays free for light use.
-3. **Run on it - paid plan.** When you need volume, premium endpoints or an SLA.
+3. **Run on it - paid plan.** When you need volume or the premium endpoints.
    Live prices and limits: [`GET /v1/plans`](https://api.registrum.co.uk/v1/plans).
 
 ---
@@ -190,7 +190,7 @@ as non-compliant.
 
 The anonymous endpoint needs no account at all. A free key gives 14 days or 500 calls of full
 access, then stays free for light use; paid tiers add volume, premium endpoints
-such as PSC chain traversal and the ECCTA compliance endpoint, and an SLA.
+such as PSC chain traversal and the ECCTA compliance endpoint.
 
 Prices and quotas are served live from [`GET /v1/plans`](https://api.registrum.co.uk/v1/plans) —
 that endpoint is the source of truth, so this README does not duplicate the

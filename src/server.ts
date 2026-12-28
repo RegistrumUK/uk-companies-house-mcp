@@ -8,7 +8,8 @@ export const API_BASE = "https://api.registrum.co.uk/v1";
 export async function callApi(
   path: string,
   apiKey: string,
-  baseUrl: string = API_BASE
+  baseUrl: string = API_BASE,
+  postBody?: unknown
 ): Promise<unknown> {
   if (!apiKey) {
     throw new Error(
@@ -16,9 +17,13 @@ export async function callApi(
         `For a free key (${TRIAL_DAYS} days or ${TRIAL_CALLS} calls of full access, no card) sign up at https://registrum.co.uk/?utm_source=mcp&utm_campaign=server and set it in your MCP client config.`
     );
   }
-  const res = await fetch(`${baseUrl}${path}`, {
-    headers: { "X-API-Key": apiKey, "User-Agent": USER_AGENT },
-  });
+  const headers = { "X-API-Key": apiKey, "User-Agent": USER_AGENT };
+  const res = await fetch(
+    `${baseUrl}${path}`,
+    postBody === undefined
+      ? { headers }
+      : { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify(postBody) }
+  );
   if (!res.ok) {
     const body = await res.text();
     throw new Error(`API error ${res.status}: ${body}`);
@@ -99,6 +104,30 @@ export const TOOL_NAMES = [
 ] as const;
 
 export type ToolName = (typeof TOOL_NAMES)[number];
+
+/** Company lists run for hours on a paid allowance, so the hosted keyless endpoint does not offer them. */
+export const KEY_ONLY_TOOL_NAMES = ["start_accounts_list", "get_accounts_list"] as const;
+
+const LIST_PAGE = 50;
+
+interface AccountsListBody {
+  results?: { data: Record<string, unknown> }[];
+  errors?: Record<string, string>;
+  [field: string]: unknown;
+}
+
+/** One page of rows without their empty fields: 1,000 full rows would fill a model's context. */
+function listPage({ results = [], errors = {}, ...job }: AccountsListBody, offset: number) {
+  const next = offset + LIST_PAGE;
+  return {
+    ...job,
+    companies: results.slice(offset, next).map(({ data }) =>
+      Object.fromEntries(Object.entries(data).filter(([, v]) => v !== null))
+    ),
+    next_offset: next < results.length ? next : null,
+    errors,
+  };
+}
 
 /**
  * Called before a tool touches the API. Return a string to refuse the call with
@@ -633,6 +662,65 @@ ${json}` : json,
       });
     }
   );
+
+  if (!quota) {
+    const listMeta = toolMeta("Start an accounts list");
+    server.registerTool(
+      "start_accounts_list",
+      {
+        ...listMeta,
+        annotations: { ...listMeta.annotations, readOnlyHint: false, idempotentHint: false },
+        description:
+          "Get the latest accounts figures for a list of up to 1,000 UK companies, including accounts filed " +
+          "as a scanned PDF. Use this instead of calling get_financials for each company when there are more " +
+          "than about 20. Returns a batch_id at once; the list runs in the background, usually minutes, and " +
+          "hours when it is long or has many scans. Collect it with get_accounts_list. Needs a trial, Accounts, " +
+          "Pro or Enterprise key. Each company with figures costs 1 credit, or 3 when read from a scan; one " +
+          "without figures is free. Tell the user the likely cost before starting a long list. Starting the " +
+          "same list twice charges twice.",
+        inputSchema: z.object({
+          company_numbers: z
+            .array(z.string())
+            .min(1)
+            .max(1000)
+            .describe("UK company numbers, e.g. 02770940 or SC123456. Missing leading zeros are added."),
+        }),
+      },
+      async ({ company_numbers }) => {
+        try {
+          return text(await callApi("/batch", apiKey, baseUrl, { company_numbers, include: "accounts" }));
+        } catch (e) {
+          return err(String(e));
+        }
+      }
+    );
+
+    server.registerTool(
+      "get_accounts_list",
+      {
+        ...toolMeta("Collect an accounts list"),
+        description:
+          "Progress and figures for a list started with start_accounts_list. Free to call. status is queued or " +
+          "processing while it runs: check again in a minute, not in a tight loop. complete, partial, failed and " +
+          "quota_exceeded are final. Returns " + LIST_PAGE + " companies at a time: pass next_offset as offset for the " +
+          "next page, null means that was the last. Fields with no value are left out. read_from says whether the " +
+          "figures came from a digital filing or a scan read by AI: tell the user which. A note or an entry in " +
+          "errors says why a company has no figures. The user can download the same list as Excel or CSV from " +
+          "https://registrum.co.uk/dashboard for 7 days.",
+        inputSchema: z.object({
+          list_id: z.string().uuid().describe("The batch_id that start_accounts_list returned."),
+          offset: z.number().int().min(0).optional().describe("Where to start, from next_offset. Default 0."),
+        }),
+      },
+      async ({ list_id, offset }) => {
+        try {
+          return text(listPage((await callApi(`/batch/${list_id}`, apiKey, baseUrl)) as AccountsListBody, offset ?? 0));
+        } catch (e) {
+          return err(String(e));
+        }
+      }
+    );
+  }
 
   for (const name of Object.keys(RESOURCE_TOOL) as ResourceName[]) {
     server.registerResource(

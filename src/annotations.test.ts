@@ -4,7 +4,8 @@ import { InMemoryTransport } from "@modelcontextprotocol/server";
 import { createServer, API_BASE } from "./server.js";
 
 /**
- * Every tool is a read of public register data, so every tool says so.
+ * Every tool but one is a read of public register data, so it says so. The
+ * exception starts a list that costs credits (WRITES).
  *
  * MCP directories and clients (Glama, Smithery, Claude, ChatGPT) use these
  * hints to decide what needs a confirmation prompt and how to rank a server.
@@ -14,6 +15,8 @@ import { createServer, API_BASE } from "./server.js";
  * This iterates what the server actually registers rather than a list kept here,
  * so a twelfth tool cannot ship without the full set.
  */
+const WRITES = ["start_accounts_list"];
+
 async function listedTools() {
   const server = createServer("reg_test_key", API_BASE);
   const [ct, st] = InMemoryTransport.createLinkedPair();
@@ -37,9 +40,9 @@ describe("tool annotations", () => {
         continue;
       }
       if (typeof a.title !== "string" || !a.title.trim()) problems.push(`${tool.name}: no annotations.title`);
-      if (a.readOnlyHint !== true) problems.push(`${tool.name}: readOnlyHint must be true`);
+      if (a.readOnlyHint !== !WRITES.includes(tool.name)) problems.push(`${tool.name}: readOnlyHint must be true`);
       if (a.destructiveHint !== false) problems.push(`${tool.name}: destructiveHint must be false`);
-      if (a.idempotentHint !== true) problems.push(`${tool.name}: idempotentHint must be true`);
+      if (a.idempotentHint !== !WRITES.includes(tool.name)) problems.push(`${tool.name}: idempotentHint must be true`);
       if (a.openWorldHint !== true) problems.push(`${tool.name}: openWorldHint must be true`);
     }
     expect(

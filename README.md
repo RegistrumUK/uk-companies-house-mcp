@@ -119,6 +119,8 @@ hosted endpoint, with the same daily caps.
 | `get_bundle` | **Profile, compliance, financials, PSCs and directors in one call** - start here |
 | `get_company` | Profile: status, age, SIC descriptions, overdue flags |
 | `get_financials` | Turnover, net assets, profit/loss, employees — parsed from iXBRL, in GBP. `scanned: true` reads accounts filed as a scanned PDF (needs your own trial, Accounts, Pro or Enterprise key) |
+| `start_accounts_list` | Accounts figures for up to 1,000 companies in one go, scanned accounts included (with your own trial, Accounts, Pro or Enterprise key) |
+| `get_accounts_list` | Progress and figures for that list, 50 companies at a time. Free to call |
 | `get_directors` | Current board with appointment history across all their companies |
 | `get_psc` | Persons with Significant Control, control types in plain English |
 | `get_psc_chain` | Ownership traversed to ultimate beneficial owners, with termination reasons |

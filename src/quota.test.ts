@@ -24,6 +24,7 @@ import { InMemoryTransport, McpServer } from "@modelcontextprotocol/server";
 import {
   registerTools,
   createServer,
+  KEY_ONLY_TOOL_NAMES,
   TOOL_NAMES,
   API_BASE,
   SERVER_INSTRUCTIONS,
@@ -60,20 +61,20 @@ function textOf(result: unknown): string {
 beforeEach(() => vi.restoreAllMocks());
 
 describe("TOOL_NAMES", () => {
-  it("lists every tool the server actually registers", async () => {
-    const client = await clientFor();
+  it("lists every tool the hosted endpoint registers", async () => {
+    const client = await clientFor(async () => null);
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([...TOOL_NAMES].sort());
   });
 
-  it("is what createServer exposes too, so stdio and hosted cannot diverge", async () => {
+  it("plus the key-only tools is what createServer exposes, so stdio and hosted cannot diverge", async () => {
     const server = createServer("reg_test_key", API_BASE);
     const [ct, st] = InMemoryTransport.createLinkedPair();
     await server.connect(st);
     const client = new Client({ name: "t", version: "1.0.0" });
     await client.connect(ct);
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual([...TOOL_NAMES].sort());
+    expect(tools.map((t) => t.name).sort()).toEqual([...TOOL_NAMES, ...KEY_ONLY_TOOL_NAMES].sort());
   });
 });
 

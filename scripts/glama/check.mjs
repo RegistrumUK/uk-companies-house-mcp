@@ -109,6 +109,16 @@ export function findDrift(liveTools, scannedTools) {
   return { missing, extra };
 }
 
+/**
+ * 3 = listing is stale (only Glama or a human sign-in can fix it); 1 = the checker
+ * could not read Glama (our bug). A crash exits 2.
+ * @param {{ driftFails: boolean, versionUnverified: boolean }} report
+ */
+export function exitCodeFor({ driftFails: stale, versionUnverified }) {
+  if (versionUnverified) return 1;
+  return stale ? 3 : 0;
+}
+
 async function fetchText(url) {
   const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (registrum-glama-check)" } });
   if (!res.ok) throw new Error(`GET ${url} returned ${res.status} ${res.statusText}`);
@@ -168,7 +178,7 @@ async function main() {
     console.log(`OK: Glama's scan (v${report.glamaScannedVersion}) matches live (v${report.liveVersion}).`);
   }
 
-  if (report.driftFails || unverified) process.exitCode = 1;
+  process.exitCode = exitCodeFor(report);
 }
 
 const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

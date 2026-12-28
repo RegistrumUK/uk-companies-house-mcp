@@ -32,4 +32,20 @@ describe("endpoint-drift.yml", () => {
     expect(glamaStep).toContain("scripts/glama/check.mjs");
     expect(glamaStep).toMatch(/if: github\.event_name != 'pull_request'\s*$/m);
   });
+
+  // Only a human Glama login can force a rescan, and Glama also rescans by
+  // itself, so a stale listing is tracked in one issue and never reds the run.
+  it("does not fail the run for a stale Glama listing, only for a broken checker", () => {
+    expect(glamaStep).toContain('[ "$code" = 3 ]');
+    expect(glamaStep).toContain("exit $code");
+    expect(glamaStep).not.toContain("tee -a coverage.txt");
+  });
+
+  it("opens one glama-stale issue without repeat comments, and closes it when Glama catches up", () => {
+    const track = DRIFT.split("- name: ").find((s) => s.startsWith("Track a stale Glama listing")) ?? "";
+    expect(track).toContain("--label glama-stale");
+    expect(track).toContain("gh issue create");
+    expect(track).toContain("gh issue close");
+    expect(track).not.toContain("gh issue comment");
+  });
 });

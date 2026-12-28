@@ -11,7 +11,7 @@ manual investigation.
 
 | Script | Needs login? | What it does |
 |---|---|---|
-| `check.mjs` | No | Reads Glama's public pages and compares them to the live `server.ts` tool list and `package.json` version. Exit code 1 if stale. Safe for CI/schedules. |
+| `check.mjs` | No | Reads Glama's public pages and compares them to the live `server.ts` tool list and `package.json` version. Exit 3 if stale, 1 if it cannot read Glama. Safe for CI/schedules; the workflow tracks a stale listing in a `glama-stale` issue instead of failing. |
 | `login.mjs` | **Yes - once** | Opens a real browser window so you can sign in to Glama with GitHub. Saves the session to `state/glama-auth.json` (gitignored - treat it like a credential). Re-run whenever the session expires (`sync.mjs` will tell you). |
 | `sync.mjs` | Uses the saved session | Claims the listing if unclaimed, then clicks "Sync Server" so Glama re-scans against the current code. |
 

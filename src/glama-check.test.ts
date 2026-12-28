@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { registeredTools, toolsFromSchemaHtml, versionFromScoreHtml, findDrift, assessVersion, driftFails } from "../scripts/glama/check.mjs";
+import { registeredTools, toolsFromSchemaHtml, versionFromScoreHtml, findDrift, assessVersion, driftFails, exitCodeFor } from "../scripts/glama/check.mjs";
 
 describe("glama drift checker", () => {
   it("reads registered tool names from server source", () => {
@@ -89,5 +89,13 @@ describe("glama drift checker", () => {
     expect(driftFails("2.1.0", "2.1.1", ["search"], [])).toBe(true);
     expect(driftFails("2.1.1", "2.1.1", [], ["old_tool"])).toBe(true);
     expect(driftFails("2.1.1", "2.1.1", [], [])).toBe(false);
+  });
+});
+
+describe("glama check exit code", () => {
+  it("separates a stale listing (3) from a checker that cannot read Glama (1)", () => {
+    expect(exitCodeFor({ driftFails: true, versionUnverified: false })).toBe(3);
+    expect(exitCodeFor({ driftFails: false, versionUnverified: true })).toBe(1);
+    expect(exitCodeFor({ driftFails: false, versionUnverified: false })).toBe(0);
   });
 });

@@ -65,12 +65,37 @@ jobs:
       - name: Check Glama's listing hasn't gone stale against the live server
         id: glama
         # A PR cannot change what Glama last scanned, and every release outruns it.
-        # The weekly and manual runs still catch a stale listing.
+        # A stale listing (exit 3) does not fail the run: Glama rescans on its own
+        # schedule and forcing it needs a human sign-in. Exit 1/2 = checker broken.
         if: github.event_name != 'pull_request'
         run: |
-          set -o pipefail
-          node scripts/glama/check.mjs 2>&1 | tee -a coverage.txt
+          set +e
+          node scripts/glama/check.mjs > glama.txt 2>&1
+          code=$?
+          cat glama.txt
+          if [ "$code" = 0 ]; then echo "listing=fresh" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$code" = 3 ]; then echo "listing=stale" >> "$GITHUB_OUTPUT"; exit 0; fi
+          cat glama.txt >> coverage.txt
+          exit $code
         continue-on-error: true
+
+      - name: Track a stale Glama listing
+        if: steps.glama.outputs.listing != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LISTING: ${{ steps.glama.outputs.listing }}
+        run: |
+          existing=$(gh issue list --label glama-stale --state open --json number -q '.[0].number')
+          if [ "$LISTING" = fresh ]; then
+            if [ -n "$existing" ]; then gh issue close "$existing" --comment "Glama's listing has caught up: $(cat glama.txt)"; fi
+          elif [ -z "$existing" ]; then
+            gh label create glama-stale --force --description "Glama's public listing is behind the live server"
+            gh issue create --label glama-stale \
+              --title "Glama listing is behind the live server" \
+              --body "$(cat glama.txt)
+
+          Glama rescans on its own; to force it run \`node scripts/glama/login.mjs\` then \`node scripts/glama/sync.mjs\`. This closes itself once the listing catches up."
+          fi
 
       - name: Open an issue when the package has drifted from the API
         if: (steps.endpoints.outcome == 'failure' || steps.params.outcome == 'failure' || steps.descriptions.outcome == 'failure' || steps.glama.outcome == 'failure') && github.event_name != 'pull_request'
@@ -89,13 +114,13 @@ jobs:
             gh issue create \
               --title "MCP package has drifted from the API contract" \
               --label endpoint-drift \
-              --body "This package and the API no longer agree - either an endpoint has no tool, a tool sends a parameter name the endpoint does not declare (which FastAPI drops silently, so nobody sees an error), or the public Glama listing is scanning a stale version.
+              --body "This package and the API no longer agree - either an endpoint has no tool, a tool sends a parameter name the endpoint does not declare (which FastAPI drops silently, so nobody sees an error), or a checker is broken.
 
           \`\`\`
           $(cat coverage.txt)
           \`\`\`
 
-          Fix \`src/server.ts\`, or waive a missing endpoint with a reason in \`WAIVED\` (\`scripts/check-endpoint-coverage.mjs\`). Then release with \`gh workflow run publish.yml\`. If it's the Glama check: \`node scripts/glama/sync.mjs\` (needs \`node scripts/glama/login.mjs\` once first - see \`scripts/glama/README.md\`)."
+          Fix \`src/server.ts\`, or waive a missing endpoint with a reason in \`WAIVED\` (\`scripts/check-endpoint-coverage.mjs\`). Then release with \`gh workflow run publish.yml\`. If it's the Glama check, the checker could not read Glama: see \`scripts/glama/README.md\`."
           fi
 
       - name: Fail the run so the drift is visible

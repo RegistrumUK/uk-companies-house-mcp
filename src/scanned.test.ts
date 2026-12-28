@@ -42,6 +42,7 @@ describe("get_financials scanned", () => {
     expect(quota).not.toHaveBeenCalled();
     expect(text).toMatch(/own API key/);
     expect(text).toMatch(/14 days or 500 calls/);
+    expect(text).toMatch(/Accounts, Pro and Enterprise plans/);
     expect(text).toMatch(/https:\/\/registrum\.co\.uk\/\?utm_source=mcp/);
   });
 });

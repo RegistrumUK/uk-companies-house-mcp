@@ -29,7 +29,7 @@ export async function callApi(
 const SCANNED_NEEDS_KEY =
   "Reading scanned accounts needs your own API key. A new key is free and includes it for " +
   `${TRIAL_DAYS} days or ${TRIAL_CALLS} calls, no card: https://registrum.co.uk/?utm_source=mcp&utm_campaign=scanned ` +
-  "After that it is part of the Pro plan: https://registrum.co.uk/#pricing";
+  "After that it is part of the Accounts, Pro and Enterprise plans: https://registrum.co.uk/#pricing";
 
 function text(content: unknown) {
   return {
@@ -343,7 +343,7 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions):
         "scanned PDF, common for large companies such as Tesco), no_ixbrl_filings (no digital filing), or " +
         "dissolved. That means no figures could be extracted; it does not mean the company has no accounts. " +
         "For image_pdf, call again with scanned: true to have the figures read from the scan with AI " +
-        "(Pro, Enterprise or trial key, 3 credits). Those responses have data_quality.source " +
+        "(Accounts, Pro, Enterprise or trial key, 3 credits). Those responses have data_quality.source " +
         "scanned_pdf_ai: tell the user the figures were read by AI, and check arithmetic_check. " +
         "data_quality.statement_basis says whether figures are for the group or the single company. " +
         "Cached for 7 days.",

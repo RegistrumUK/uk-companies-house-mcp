@@ -375,7 +375,7 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions):
         "(Accounts, Pro, Enterprise or trial key, 1 credit as usual). Those responses have data_quality.source " +
         "scanned_pdf_ai: tell the user the figures were read by AI, and check arithmetic_check. " +
         "data_quality.statement_basis says whether figures are for the group or the single company. " +
-        "Cached for 7 days.",
+        "Re-checked with Companies House once our copy is 5 minutes old.",
       inputSchema: z.object({
         company_number: companyNumber,
         scanned: z
@@ -426,7 +426,7 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions):
         "name, role, status and their individual deadline. " +
         "IMPORTANT: 'pending' means the deadline has not yet passed - it is NOT a failure and " +
         "must not be reported as one. Only 'overdue' means a deadline was missed. " +
-        "Requires a Pro plan or above. Cached for 24 hours.",
+        "Requires a Pro plan or above. A report can be up to 30 days old: cache_age_seconds gives its age.",
       inputSchema: z.object({ company_number: companyNumber }),
     },
     async ({ company_number }) => run("get_compliance", `/company/${company_number}/compliance`)
@@ -456,7 +456,7 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions):
         "kind can be unknown for a PSC type we do not classify, with Companies House's " +
         "verbatim string in kind_raw. " +
         "Also detects PSC exemptions for listed PLCs. " +
-        "Cached for 24 hours.",
+        "Re-checked with Companies House once our copy is 5 minutes old.",
       inputSchema: z.object({ company_number: companyNumber }),
     },
     async ({ company_number }) => run("get_psc", `/company/${company_number}/psc`)

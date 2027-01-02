@@ -79,7 +79,7 @@ call it yourself. What you then own is the plumbing:
 | PSC control types are raw codes | Decoded to plain English |
 | Ownership chains: recurse yourself, handle cycles | `get_psc_chain` returns the resolved tree with termination reasons |
 | Director networks: N+1 queries across appointments | `get_network` traverses to depth 2 |
-| Retry, cache, and survive CH outages yourself | 24h/7d caching, circuit breaker, stale-while-revalidate |
+| Retry, cache, and survive CH outages yourself | Kept copies served when Companies House is down, circuit breaker |
 
 Other Companies House MCP servers make you bring your own CH key and hand back
 the raw response. This one does the enrichment.
@@ -206,7 +206,8 @@ numbers and cannot go stale against them. Human-readable version at
 ## Notes
 
 - Company numbers are zero-padded 8-character strings: `02770940`, `SC000268`.
-- Responses are JSON, cached server-side (24h profiles/directors, 7d financials).
+- Responses are JSON, re-checked once our copy is 5 minutes old. ECCTA
+  compliance reports are reused for up to 30 days; `cache_age_seconds` gives the age.
 - The hosted endpoint is stateless and anonymous: it stores no account, and rate
   limiting is keyed on a hash of the calling IP rather than anything about you.
 - The npm package sends `User-Agent: @registrum/mcp/<version>` so we can see

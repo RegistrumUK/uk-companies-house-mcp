@@ -372,7 +372,7 @@ export function registerTools(server: McpServer, options: RegisterToolsOptions):
         "scanned PDF, common for large companies such as Tesco), no_ixbrl_filings (no digital filing), or " +
         "dissolved. That means no figures could be extracted; it does not mean the company has no accounts. " +
         "For image_pdf, call again with scanned: true to have the figures read from the scan with AI " +
-        "(Accounts, Pro, Enterprise or trial key, 3 credits). Those responses have data_quality.source " +
+        "(Accounts, Pro, Enterprise or trial key, 1 credit as usual). Those responses have data_quality.source " +
         "scanned_pdf_ai: tell the user the figures were read by AI, and check arithmetic_check. " +
         "data_quality.statement_basis says whether figures are for the group or the single company. " +
         "Cached for 7 days.",
@@ -675,7 +675,7 @@ ${json}` : json,
           "as a scanned PDF. Use this instead of calling get_financials for each company when there are more " +
           "than about 20. Returns a batch_id at once; the list runs in the background, usually minutes, and " +
           "hours when it is long or has many scans. Collect it with get_accounts_list. Needs a trial, Accounts, " +
-          "Pro or Enterprise key. Each company with figures costs 1 credit, or 3 when read from a scan; one " +
+          "Pro or Enterprise key. Each company with figures costs 1 credit, scans included; one " +
           "without figures is free. Tell the user the likely cost before starting a long list. Starting the " +
           "same list twice charges twice.",
         inputSchema: z.object({

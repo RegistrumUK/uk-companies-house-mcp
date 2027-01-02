@@ -11,6 +11,8 @@
 [![RegistrumUK/uk-companies-house-mcp MCP server](https://glama.ai/mcp/servers/RegistrumUK/uk-companies-house-mcp/badges/score.svg)](https://glama.ai/mcp/servers/RegistrumUK/uk-companies-house-mcp)
 
 No Companies House developer account, no rate-limit handling, no iXBRL parsing.
+Deciding between this and your own parser? [When to build and when to call](https://registrum.co.uk/guides/build-or-buy-companies-house-accounts-parser), with a way to test both.
+
 Works in Claude Desktop, Claude Code, Cursor, VS Code, and any MCP-compatible client. It also answers ChatGPT `search` and `fetch`.
 
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_MCP-0098FF?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=registrum&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fregistrum.co.uk%2Fapi%2Fmcp%22%7D)

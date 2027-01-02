@@ -206,8 +206,8 @@ numbers and cannot go stale against them. Human-readable version at
 ## Notes
 
 - Company numbers are zero-padded 8-character strings: `02770940`, `SC000268`.
-- Responses are JSON, re-checked once our copy is 5 minutes old. ECCTA
-  compliance reports are reused for up to 30 days; `cache_age_seconds` gives the age.
+- Responses are JSON, re-checked once our copy is 5 minutes old. If
+  Companies House is down or busy you get the kept copy; `cache_age_seconds` gives its age.
 - The hosted endpoint is stateless and anonymous: it stores no account, and rate
   limiting is keyed on a hash of the calling IP rather than anything about you.
 - The npm package sends `User-Agent: @registrum/mcp/<version>` so we can see
